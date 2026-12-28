@@ -19,6 +19,9 @@ my-project/
 ├── CLAUDE.md            # imports AGENTS.md, plus Claude-only notes
 ├── CLAUDE.local.md      # personal notes, gitignored (optional)
 ├── .gitignore
+├── .gitattributes       # keeps script line endings intact
+├── scripts/
+│   └── add-decision.sh  # the only way to add to DECISIONS.md
 ├── docs/
 │   ├── STATE.md         # done, in progress, next, blocked
 │   ├── DECISIONS.md     # what was decided, and why
@@ -42,7 +45,7 @@ my-project/
 3. **Confirm the plan.** List the files you will create and wait for a yes.
 4. **Create the files** from the templates below. Fill in every `<placeholder>` or delete its line.
 5. **Set up Git.** If there is no repository, ask before running `git init`. Add the `.gitignore` entries below either way.
-6. **Agree on a check.** Find or propose one command that shows the project works. Record it in `AGENTS.md`. If there is no code yet, list it under "Next" in `docs/STATE.md`.
+6. **Agree on a check.** Find or propose one command that shows the project works. Record it in `AGENTS.md`. If there is no code yet, list it under "Next" in `docs/STATE.md`. If the project has a build step, offer to create a single build command that runs the check first and stops if it fails. Use the project's own tooling where possible, otherwise a `build.sh` script. Record it in `AGENTS.md` as the only way to build.
 7. **Suggest, don't install.** Offer extras such as hooks, rules, skills or subagents only if this project needs them, with one line each on why.
 8. **Verify and report.** Confirm that the files exist, no placeholders remain, and local files are ignored (`git check-ignore`, if there is a repository). List what you created, assumed and skipped. Then stop.
 
@@ -62,17 +65,26 @@ Keep it under 50 lines. Include only what agents need and the project files don'
 - Report failures, assumptions, and anything you skipped.
 
 ## Project memory
-- Read: start with docs/STATE.md. Check docs/DECISIONS.md before changing the design or tools, and docs/LESSONS.md (if present) before starting work on a topic it covers. Scan the headings and read only the relevant sections.
+- Read: start with docs/STATE.md. Check docs/LESSONS.md (if present) before starting work on a topic it covers. Scan the headings and read only the relevant sections.
 - Save: only what would change future work and isn't obvious from the code.
 - STATE.md: progress. Rewrite it to fit one screen after meaningful work.
 - Before each commit, update docs/STATE.md if progress, next steps or blockers changed.
-- DECISIONS.md: choices, newest first. Each has a date, caused by, why, alternatives, affects, and status. To change one, add a new entry and mark the old one as replaced.
+- DECISIONS.md: choices, newest last. Add entries only with the command under "Adding a decision". Don't open, search or edit the file unless the owner directly asks. Permission covers that one time only.
+- Before changing the design or tools, ask the owner whether to check DECISIONS.md first.
 - LESSONS.md: general do/avoid rules, grouped by topic. Each has why, evidence, source and date. Create the file with the first lesson, and update a similar entry before adding another.
-- At each milestone: move lasting lessons out of STATE.md, merge duplicates, and remove outdated lessons. Keep old decisions, marked as replaced.
+- At each milestone: move lasting lessons out of STATE.md, merge duplicates, and remove outdated lessons.
+
+## Adding a decision
+When a choice about design, tools or scope is agreed, record it straight away. Run this in Bash (Git Bash on Windows, not PowerShell) from the project folder. It creates the file if needed and adds today's date. Use single quotes, and "none" for anything that doesn't apply.
+
+```bash
+bash scripts/add-decision.sh 'decision' 'caused by' 'why' 'alternatives rejected, and why' 'affects' 'replaces'
+```
 
 ## Commands
 - Run: `<command>`
 - Check: `<command>`
+- Build: `<command>` (always use this exact command; it runs the check first)
 
 ## Rules
 - <Rule, with its reason.>
@@ -120,17 +132,30 @@ Updated: <YYYY-MM-DD>
 
 ### docs/DECISIONS.md
 
-Newest first. Don't rewrite old entries. If a decision changes, add a new entry and change only the old one's status.
+Newest last. Never change old entries. If a decision changes, add a new entry that names the one it replaces. Don't write this file by hand, even during setup. The script below creates it and adds each entry. During setup, create the script first, then run it once for each decision the owner has already made. If there are none, the first decision will create the file later.
 
-~~~markdown
-# Decisions
+### scripts/add-decision.sh
 
-## <YYYY-MM-DD>: <decision>
-- Caused by: <problem or earlier decision>
-- Why: <reason>
-- Alternatives: <what was rejected, and why>
-- Affects: <files or later decisions>
-- Status: <active, or replaced by YYYY-MM-DD: decision>
+Copy it exactly. On Windows it needs Git Bash. Also add `*.sh text eol=lf` to `.gitattributes`, so Git doesn't break the script's line endings.
+
+~~~bash
+#!/usr/bin/env bash
+# Adds one entry to the end of docs/DECISIONS.md without reading it.
+set -euo pipefail
+
+if [ "$#" -ne 6 ]; then
+  echo "Usage: add-decision.sh DECISION CAUSED_BY WHY ALTERNATIVES AFFECTS REPLACES" >&2
+  exit 1
+fi
+
+cd "$(dirname "$0")/.."
+file="docs/DECISIONS.md"
+mkdir -p docs
+[ -f "$file" ] || echo "# Decisions" > "$file"
+
+printf '\n## %s: %s\n- Caused by: %s\n- Why: %s\n- Alternatives: %s\n- Affects: %s\n- Replaces: %s\n' \
+  "$(date +%F)" "$@" >> "$file"
+echo "Added to $file"
 ~~~
 
 ### docs/LESSONS.md
@@ -155,6 +180,7 @@ A starting point. Ask before adding `allow` rules or hooks.
 {
   "permissions": {
     "ask": [
+      "Read(./docs/DECISIONS.md)",
       "Bash(git push *)",
       "Bash(git merge *)",
       "Bash(gh pr merge *)",
@@ -163,6 +189,7 @@ A starting point. Ask before adding `allow` rules or hooks.
       "PowerShell(gh pr merge *)"
     ],
     "deny": [
+      "Edit(./docs/DECISIONS.md)",
       "Read(./.env)",
       "Read(./.env.local)",
       "Read(./.env.*.local)",
