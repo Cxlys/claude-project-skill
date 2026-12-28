@@ -65,6 +65,7 @@ Keep it under 50 lines. Include only what agents need and the project files don'
 - Read: start with docs/STATE.md. Check docs/DECISIONS.md before changing the design or tools, and docs/LESSONS.md (if present) before starting work on a topic it covers. Scan the headings and read only the relevant sections.
 - Save: only what would change future work and isn't obvious from the code.
 - STATE.md: progress. Rewrite it to fit one screen after meaningful work.
+- Before each commit, update docs/STATE.md if progress, next steps or blockers changed.
 - DECISIONS.md: choices, newest first. Each has a date, caused by, why, alternatives, affects, and status. To change one, add a new entry and mark the old one as replaced.
 - LESSONS.md: general do/avoid rules, grouped by topic. Each has why, evidence, source and date. Create the file with the first lesson, and update a similar entry before adding another.
 - At each milestone: move lasting lessons out of STATE.md, merge duplicates, and remove outdated lessons. Keep old decisions, marked as replaced.
@@ -99,6 +100,10 @@ One screen. Rewrite it instead of adding to it; Git keeps the history.
 ~~~markdown
 # State
 Updated: <YYYY-MM-DD>
+
+## Milestone
+- Done when: <result>
+- Out of scope: <items>
 
 ## Done
 - <Recent results that still matter>
