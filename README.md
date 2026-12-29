@@ -27,3 +27,5 @@ Existing files are never overwritten. Missing lines are added to `.gitignore` an
 ## Credits
 
 Adapted from ideas in the [Agentic Engineering Playbook](https://github.com/mikenseer/agentic-engineering-playbook) and the [Agent-Agnostic Repository Guide](https://gist.github.com/davidgibsonp/337be9b80b3f03eccd188235c287bb05).
+
+`SETUP.md` was streamlined with the `no-prose` skill from [pstack](https://github.com/cursor/plugins/tree/main/pstack), a plugin for coding agents.
