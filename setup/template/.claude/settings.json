@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "deny": ["Read(./.env)", "Read(./.env.*)"]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "timeout": 60,
+            "command": "s=\"$CLAUDE_PROJECT_DIR/scripts/check-docs.sh\"; [ -f \"$s\" ] || exit 0; grep -Eq '\"stop_hook_active\": *true' && exit 0; sh \"$s\" >&2 || exit 2"
+          }
+        ]
+      }
+    ]
+  }
+}
