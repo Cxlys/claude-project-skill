@@ -1,6 +1,6 @@
 # Project Setup
 
-A reusable guide that an AI coding agent follows to set up a new project. It is written mainly for Claude Code.
+A reusable guide that an AI coding agent follows to set up a new project. It is written mainly for Claude Code, using cursor/pstack's no-prose command to help trim down the excess fat.
 
 [SETUP.md](SETUP.md) tells the agent to look at the project, ask you a few questions, and get your approval before it creates anything. The scripts in [setup/](setup/) then create the files and check them.
 
